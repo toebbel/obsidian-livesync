@@ -1,0 +1,20 @@
+name: Notify frinfra of submodule updates
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Request a frinfra submodule update
+        env:
+          GH_TOKEN: ${{ secrets.FRINFRA_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          gh api --method POST repos/toebbel/frinfra/dispatches \
+            -f event_type=submodule-push -f "client_payload[repository]=$GITHUB_REPOSITORY"
